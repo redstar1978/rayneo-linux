@@ -4,6 +4,7 @@ mod config;
 mod device;
 mod fusion;
 mod gui;
+mod headmouse;
 mod mcp;
 mod mutter;
 mod player;
@@ -27,6 +28,7 @@ const HELP: &str = "RayNeo-Videobrille steuern
   rayneo raum mitte | groesser | kleiner | folgen | status | umschalten
   rayneo film [sbs|voll|ou|flach]    Laptop-Bild in 3D auf die Brille
   rayneo spiel [sbs|voll|ou|flach]   dasselbe mit Mauszeiger
+  rayneo raum kopf            im Spiel: Kopfsteuerung an/aus (groesser/kleiner = Empfindlichkeit)
   rayneo vr                   SteamVR mit der Brille starten
   rayneo spiele               installierte Steam-Spiele
   rayneo ende                 Raum, Film, Spiel oder VR beenden

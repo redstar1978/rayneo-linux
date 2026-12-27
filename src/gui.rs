@@ -221,6 +221,7 @@ impl App {
             "raum" => &[("Mitte", "mitte"), ("Größer", "groesser"), ("Kleiner", "kleiner"), ("Mitführen", "folgen")],
             "vr" => &[("Mitte", "mitte")],
             "" => &[],
+            "spiel" => &[("Mitte", "mitte"), ("Kopf an/aus", "kopf"), ("Kopf +", "groesser"), ("Kopf −", "kleiner"), ("Format", "folgen")],
             _ => &[("Format wechseln", "folgen")],
         };
         ui.horizontal(|ui| {
@@ -240,6 +241,7 @@ impl App {
         match session.as_str() {
             "" => {}
             "raum" => drop(ui.weak("Strg+Super+M: Mitte · F: mitführen · Q: beenden")),
+            "spiel" => drop(ui.weak("Strg+Super+M: Mitte · K: Kopf an/aus · F: Format · Q: beenden")),
             "vr" => drop(ui.weak("Strg+Super+M: Mitte · Q: beenden")),
             _ => drop(ui.weak("Strg+Super+F: Format · Q: beenden")),
         }

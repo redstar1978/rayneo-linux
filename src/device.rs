@@ -203,7 +203,8 @@ pub fn set_mode(mode_3d: bool) -> Result<Status, String> {
     }
     g.send(cmd, 0)?;
     drop(g);
-    let until = Instant::now() + Duration::from_secs(5);
+    // Meist reicht eine Sekunde, manchmal meldet sich die Brille erst nach ueber fuenf wieder.
+    let until = Instant::now() + Duration::from_secs(12);
     let mut last = String::new();
     while Instant::now() < until {
         std::thread::sleep(Duration::from_millis(250));

@@ -50,6 +50,11 @@ Das Menü listet die installierten Steam-Spiele auf. Drei Ansichten stehen zur W
 | 3D | Für Spiele, die selbst Nebeneinander-3D ausgeben. Der Laptop zeigt das Bild mit. |
 | VR (Versuch) | Startet SteamVR mit dem mitgelieferten Treiber. |
 
+**Kopfsteuerung:** In der Ansicht „3D“ bewegt dein Kopf die Maus. Das geht in allen Spielen, in denen man sich mit
+der Maus umsieht, solange das Spiel im Vollbild vorn liegt und die Brille aufgesetzt ist. Dreht sich der Blick zu
+schnell oder zu langsam, stellst du das im Menü mit „Kopf +“ und „Kopf −“ ein. Eine passende kostenlose Demo ist
+[3D Side by Side Prototype](https://colourlesspony.itch.io/3d-side-by-side-protoype) (Format „Nebeneinander, voll“).
+
 ## Tastenkürzel
 
 Sie gelten nur, solange etwas auf der Brille läuft.
@@ -58,6 +63,7 @@ Sie gelten nur, solange etwas auf der Brille läuft.
 |---|---|
 | Strg+Super+M | Blickrichtung zur neuen Mitte machen |
 | Strg+Super+F | Bildschirme mitführen; im Film: Format wechseln |
+| Strg+Super+K | im 3D-Spiel: Kopfsteuerung an/aus |
 | Strg+Super+Q | Beenden, alles wird zurückgestellt |
 
 ## Installieren
@@ -109,7 +115,7 @@ Getestet auf einem Gerät: ThinkPad mit Intel-Grafik, Zorin OS mit GNOME 46, Ray
 |---|---|
 | Monitore im Raum | läuft, mit drei Bildschirmen bis 120 Bilder/s |
 | 3D-Film vom Laptop | läuft, 24 und 30 Bilder/s ohne Verlust |
-| 3D-Spiel | Testbild läuft; GNOME begrenzt die Aufnahme bei 60 Bildern/s auf etwa 36 |
+| 3D-Spiel | Demo mit Kopfsteuerung läuft; GNOME begrenzt die Aufnahme bei 60 Bildern/s auf etwa 36 |
 | VR | **noch nie mit echtem SteamVR gelaufen**, nur gegen eine nachgebaute Gegenstelle (`steamvr/probe.cpp`) |
 | Andere Brillen und Desktops | nicht getestet |
 
@@ -121,11 +127,12 @@ Getestet auf einem Gerät: ThinkPad mit Intel-Grafik, Zorin OS mit GNOME 46, Ray
 | `src/fusion.rs` | Kopflage aus dem Lagesensor |
 | `src/mutter.rs`, `src/capture.rs` | virtuelle Bildschirme anlegen und aufnehmen |
 | `src/space.rs` | Sitzungen (Raum, Film, Spiel, VR) und OpenGL-Ausgabe |
+| `src/headmouse.rs` | Kopfbewegung als Maus |
 | `src/gui.rs`, `src/button.rs` | Menü und schwebende Knöpfe |
 | `src/steam.rs`, `steamvr/` | Steam-Spiele und SteamVR-Treiber |
 | `src/mcp.rs` | MCP-Server |
 
-`cargo test` läuft ohne Brille und braucht ffmpeg. Bei Problemen hilft `$XDG_RUNTIME_DIR/rayneo-raum.log`.
+`cargo test --release` läuft ohne Brille und braucht ffmpeg. Bei Problemen hilft `$XDG_RUNTIME_DIR/rayneo-raum.log`.
 
 Der Befehl `0x66` startet den Bootloader der Brille und ist im Programm absichtlich nicht vorhanden.
 

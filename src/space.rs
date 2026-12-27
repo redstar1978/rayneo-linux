@@ -4,7 +4,7 @@
 use crate::capture::{self, Source};
 use crate::config::{Config, LAYOUTS};
 use crate::fusion::{angles, Fusion};
-use crate::{device, mutter, steam};
+use crate::{device, headmouse, mutter, steam};
 use glam::{Mat4, Quat, Vec3};
 use glow::HasContext;
 use glutin::config::ConfigTemplateBuilder;
@@ -47,6 +47,8 @@ struct Shared {
     zoom: f32,
     follow: bool,
     worn: bool,
+    head: bool,
+    gain: f32,
     screens: usize,
     fps: f32,
 }
@@ -156,7 +158,7 @@ fn answer(cmd: &str, s: &mut Shared) -> Result<String, String> {
         "status" => {
             let (y, p, r) = angles(s.fusion.relative());
             let deg = |a: f32| (a.to_degrees() as f64 * 10.0).round() / 10.0;
-            return Ok(json!({"running": true, "mode": s.mode, "layout": s.layout, "screens": s.screens, "zoom_percent": (s.zoom * 100.0).round(), "follow": s.follow, "worn": s.worn,
+            return Ok(json!({"running": true, "mode": s.mode, "layout": s.layout, "screens": s.screens, "zoom_percent": (s.zoom * 100.0).round(), "follow": s.follow, "worn": s.worn, "head_mouse": s.head, "mouse_per_degree": s.gain,
                 "calibrated": s.fusion.calibrated, "fps": s.fps.round(), "yaw_left": deg(y), "pitch_up": deg(p), "roll": deg(r)}).to_string());
         }
         "folgen" if s.mode != "raum" => {
@@ -171,6 +173,17 @@ fn answer(cmd: &str, s: &mut Shared) -> Result<String, String> {
         "mitte" => {
             s.follow = false;
             s.fusion.recenter();
+        }
+        "kopf" if s.mode == "spiel" => {
+            s.head = !s.head;
+            Config { head: s.head, ..Config::load() }.save()?;
+            return Ok(if s.head { "Kopfsteuerung an" } else { "Kopfsteuerung aus" }.into());
+        }
+        "kopf" => return Err("Die Kopfsteuerung gibt es nur im 3D-Spiel".into()),
+        "groesser" | "kleiner" if s.mode == "spiel" => {
+            s.gain = (s.gain * if cmd == "groesser" { 1.15 } else { 1.0 / 1.15 }).clamp(1.0, 100.0);
+            Config { gain: s.gain, ..Config::load() }.save()?;
+            return Ok(format!("Empfindlichkeit {:.0}", s.gain));
         }
         "groesser" => s.zoom = (s.zoom * 1.1).min(1.6),
         "kleiner" => s.zoom = (s.zoom / 1.1).max(0.35),
@@ -214,8 +227,12 @@ fn listen(shared: Arc<Mutex<Shared>>) -> Result<(), String> {
 
 // ---- Tastenkuerzel, nur solange der Raum laeuft ----
 
-const KEYS: [(&str, &str, &str); 3] =
-    [("mitte", "<Control><Super>m", "Mitte setzen"), ("folgen", "<Control><Super>f", "mitführen / Format"), ("ende", "<Control><Super>q", "beenden")];
+const KEYS: [(&str, &str, &str); 4] = [
+    ("mitte", "<Control><Super>m", "Mitte setzen"),
+    ("folgen", "<Control><Super>f", "mitführen / Format"),
+    ("kopf", "<Control><Super>k", "Kopfsteuerung im Spiel"),
+    ("ende", "<Control><Super>q", "beenden"),
+];
 const MEDIA: &str = "org.gnome.settings-daemon.plugins.media-keys";
 
 fn edit_list(old: &str, add: bool) -> String {
@@ -287,10 +304,11 @@ fn shutdown(error: Option<String>) -> ! {
             std::thread::park();
         }
     }
+    if let Ok(mut g) = device::Glasses::open() {
+        let _ = g.imu(false);
+    }
     if BACK_TO_2D.load(SeqCst) {
         let _ = device::set_mode(false);
-    } else if let Ok(mut g) = device::Glasses::open() {
-        let _ = g.imu(false);
     }
     shortcuts(false);
     taskbar(false, false);
@@ -348,6 +366,35 @@ fn track(shared: Arc<Mutex<Shared>>, mut g: device::Glasses) {
     }
 }
 
+/// Gibt Kopfbewegungen als Maus an das Spiel weiter, solange eines im Vollbild vorn liegt.
+fn steer(shared: Arc<Mutex<Shared>>) {
+    let mouse = match headmouse::Mouse::new() {
+        Ok(m) => m,
+        Err(e) => return eprintln!("{e}"),
+    };
+    let front = Arc::new(AtomicBool::new(false));
+    let f = front.clone();
+    std::thread::spawn(move || loop {
+        f.store(headmouse::fullscreen_game(), SeqCst);
+        std::thread::sleep(Duration::from_millis(500));
+    });
+    let mut steps = headmouse::Steps::default();
+    loop {
+        std::thread::sleep(Duration::from_millis(8));
+        let (head, epoch, gain, on) = {
+            let s = shared.lock().unwrap();
+            let (yaw, pitch, _) = angles(s.fusion.relative());
+            ((yaw, pitch), s.fusion.epoch, s.gain, s.head && s.worn)
+        };
+        let step = steps.next(head, epoch, gain, on && front.load(SeqCst));
+        if step != (0.0, 0.0) {
+            if let Err(e) = mouse.motion(step) {
+                return eprintln!("{e}");
+            }
+        }
+    }
+}
+
 /// Beendet die Sitzung, wenn die Brille abgezogen wird (im Raum merkt das schon der Lagesensor).
 fn watch_glasses() {
     let mut missing = 0;
@@ -380,6 +427,8 @@ pub fn run(mode: &str, layout: Option<&str>) -> Result<(), String> {
         zoom: 0.9,
         follow: false,
         worn: false,
+        head: mode == "spiel" && config.head,
+        gain: config.gain,
         screens: if mode == "raum" { config.screens } else { 0 },
         fps: 0.0,
     }));
@@ -391,7 +440,16 @@ pub fn run(mode: &str, layout: Option<&str>) -> Result<(), String> {
     } else {
         device::set_mode(true)?;
         BACK_TO_2D.store(true, SeqCst);
-        std::thread::spawn(watch_glasses);
+        if mode == "spiel" {
+            let mut g = device::Glasses::open()?;
+            g.imu(true)?;
+            let s = shared.clone();
+            std::thread::spawn(move || track(s, g));
+            let s = shared.clone();
+            std::thread::spawn(move || steer(s));
+        } else {
+            std::thread::spawn(watch_glasses);
+        }
     }
     let ready = Arc::new(AtomicBool::new(false));
     let r = ready.clone();

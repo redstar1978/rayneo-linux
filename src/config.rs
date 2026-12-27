@@ -21,11 +21,15 @@ pub struct Config {
     /// Leiste zusaetzlich auf allen anderen Bildschirmen
     pub bar_all: bool,
     pub layout: String,
+    /// Kopf bewegt im Spiel die Maus
+    pub head: bool,
+    /// Mauspunkte je Grad Kopfdrehung
+    pub gain: f32,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { screens: 3, bar: "mitte".into(), bar_all: true, layout: "sbs".into() }
+        Self { screens: 3, bar: "mitte".into(), bar_all: true, layout: "sbs".into(), head: true, gain: 10.0 }
     }
 }
 
@@ -48,6 +52,8 @@ fn parse(text: &str) -> Config {
         bar: known(&BARS, &v["bar"]).unwrap_or(d.bar),
         bar_all: v["bar_all"].as_bool().unwrap_or(d.bar_all),
         layout: known(&LAYOUTS, &v["layout"]).unwrap_or(d.layout),
+        head: v["head"].as_bool().unwrap_or(d.head),
+        gain: v["gain"].as_f64().map(|g| g as f32).filter(|g| (1.0..=100.0).contains(g)).unwrap_or(d.gain),
     }
 }
 
@@ -57,7 +63,7 @@ impl Config {
     }
 
     fn text(&self) -> String {
-        format!("{:#}\n", json!({"screens": self.screens, "bar": self.bar, "bar_all": self.bar_all, "layout": self.layout}))
+        format!("{:#}\n", json!({"screens": self.screens, "bar": self.bar, "bar_all": self.bar_all, "layout": self.layout, "head": self.head, "gain": self.gain}))
     }
 
     pub fn save(&self) -> Result<(), String> {
@@ -82,7 +88,7 @@ mod tests {
 
     #[test]
     fn survives_round_trip_and_garbage() {
-        let c = Config { screens: 5, bar: "rechts".into(), bar_all: false, layout: "ou".into() };
+        let c = Config { screens: 5, bar: "rechts".into(), bar_all: false, layout: "ou".into(), head: false, gain: 25.0 };
         assert_eq!(parse(&c.text()), c);
         assert_eq!(c.main_screen(), Some(4));
         assert_eq!(parse("kaputt"), Config::default());

@@ -2125,6 +2125,7 @@ dependencies = [
  "glutin-winit",
  "libc",
  "libloading",
+ "serde",
  "serde_json",
  "winit",
  "zbus",

@@ -27,6 +27,8 @@ pub struct Fusion {
     /// Einbaulage des Sensors und Sitz der Brille beim letzten Zentrieren
     mount: DQuat,
     pub calibrated: bool,
+    /// zaehlt die Zentrierungen
+    pub epoch: u32,
     /// Drehrate ohne Nullpunktfehler, rad/s, im Kopfsystem (wie `relative`)
     pub omega: Vec3,
     /// Richtungen der Bildschirmmitten (Gieren, rad); leer = keine Stuetzung
@@ -53,6 +55,7 @@ impl Fusion {
             yaw0: 0.0,
             mount: DQuat::IDENTITY,
             calibrated: false,
+            epoch: 0,
             omega: Vec3::ZERO,
             centres: vec![],
             ticks: 0,
@@ -187,6 +190,7 @@ impl Fusion {
         let q = self.q.unwrap_or(DQuat::IDENTITY);
         self.yaw0 = angles(q.as_quat()).0 as f64;
         self.mount = DQuat::from_rotation_y(-self.yaw0) * q;
+        self.epoch += 1;
     }
 
     pub fn relative(&self) -> Quat {
