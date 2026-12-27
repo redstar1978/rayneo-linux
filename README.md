@@ -22,6 +22,9 @@ Ein bis fünf zusätzliche Bildschirme stehen fest vor dir. Du drehst den Kopf u
 Im Menü wählst du die Anzahl und den Bildschirm für Startleiste und Startmenü (Mitte, links, rechts oder Laptop).
 Unten rechts auf jedem virtuellen Bildschirm liegen die Knöpfe „Mitte“ und „Menü“.
 
+Beim Aufsetzen wird die Blickrichtung nach zwei Sekunden automatisch zur Mitte. Den Nullpunktfehler des
+Lagesensors gleicht die App laufend aus, damit die Bildschirme nicht wegwandern.
+
 Die Brille misst nur Drehungen. Vorbeugen oder zur Seite rücken ändert das Bild nicht.
 
 ### 3D-Filme
@@ -128,7 +131,7 @@ Der Befehl `0x66` startet den Bootloader der Brille und ist im Programm absichtl
 
 ## Dank und Lizenz
 
-MIT, siehe [LICENSE](LICENSE). Verfahren und Werte der Kopflage stammen aus
+MIT, siehe [LICENSE](LICENSE). Achsen und Einheiten des Lagesensors stammen aus
 [FireBlaze236/rayneo-linux](https://github.com/FireBlaze236/rayneo-linux) (MIT, [Lizenztext](LICENSE-rayneo-linux)).
 Protokollwissen auch aus [rayneo-air-control](https://github.com/Gabarsolon/rayneo-air-control) und
 [RayNeo-Air-3S-Pro-OpenVR](https://github.com/wheaney/RayNeo-Air-3S-Pro-OpenVR).

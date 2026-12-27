@@ -55,6 +55,8 @@ pub struct Imu {
     pub gyro: glam::Vec3,
     pub acc: glam::Vec3,
     pub tick: u32,
+    /// Brille ist aufgesetzt
+    pub worn: bool,
 }
 
 fn parse_imu(f: &[u8; 64]) -> Option<Imu> {
@@ -67,7 +69,9 @@ fn parse_imu(f: &[u8; 64]) -> Option<Imu> {
     };
     let (acc, gyro) = (v(4), v(16) * 1f32.to_radians());
     let tick = u32::from_le_bytes(f[40..44].try_into().unwrap());
-    (acc.is_finite() && gyro.is_finite()).then_some(Imu { gyro, acc, tick })
+    // Naeherungssensor: aufgesetzt am Anschlag (65535), abgelegt rund 2000
+    let worn = f32::from_le_bytes(f[44..48].try_into().unwrap()) > 30000.0;
+    (acc.is_finite() && gyro.is_finite()).then_some(Imu { gyro, acc, tick, worn })
 }
 
 pub struct Glasses {

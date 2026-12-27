@@ -46,6 +46,7 @@ struct Shared {
     stamp: Instant,
     zoom: f32,
     follow: bool,
+    worn: bool,
     screens: usize,
     fps: f32,
 }
@@ -155,7 +156,7 @@ fn answer(cmd: &str, s: &mut Shared) -> Result<String, String> {
         "status" => {
             let (y, p, r) = angles(s.fusion.relative());
             let deg = |a: f32| (a.to_degrees() as f64 * 10.0).round() / 10.0;
-            return Ok(json!({"running": true, "mode": s.mode, "layout": s.layout, "screens": s.screens, "zoom_percent": (s.zoom * 100.0).round(), "follow": s.follow,
+            return Ok(json!({"running": true, "mode": s.mode, "layout": s.layout, "screens": s.screens, "zoom_percent": (s.zoom * 100.0).round(), "follow": s.follow, "worn": s.worn,
                 "calibrated": s.fusion.calibrated, "fps": s.fps.round(), "yaw_left": deg(y), "pitch_up": deg(p), "roll": deg(r)}).to_string());
         }
         "folgen" if s.mode != "raum" => {
@@ -304,6 +305,9 @@ fn shutdown(error: Option<String>) -> ! {
 fn track(shared: Arc<Mutex<Shared>>, mut g: device::Glasses) {
     let mut last = None;
     let mut silent = 0;
+    // Samples seit dem Aufsetzen; None = nichts zu tun
+    let mut put_on = None;
+    let mut worn = None;
     loop {
         match g.next_imu() {
             Ok(Some(i)) => {
@@ -311,8 +315,23 @@ fn track(shared: Arc<Mutex<Shared>>, mut g: device::Glasses) {
                 let dt = last.map_or(0.0, |t: u32| i.tick.wrapping_sub(t) as f32 * 1e-4);
                 last = Some(i.tick);
                 let mut s = shared.lock().unwrap();
+                s.fusion.centres = if s.mode == "raum" && i.worn && !s.follow {
+                    (0..s.screens).map(|k| screen_yaw(k, s.screens, s.zoom)).collect()
+                } else {
+                    vec![]
+                };
                 s.fusion.update(i.gyro, i.acc, dt);
+                if worn.replace(i.worn) == Some(false) && i.worn {
+                    put_on = Some(0);
+                }
+                // Zwei Sekunden nach dem Aufsetzen sitzt die Brille: dort ist die Mitte.
+                put_on = put_on.filter(|_| i.worn).map(|n| n + 1);
+                if put_on == Some(1000) {
+                    put_on = None;
+                    s.fusion.recenter();
+                }
                 s.stamp = Instant::now();
+                s.worn = i.worn;
             }
             Ok(None) => {
                 // Beim Umschalten der Bildmodi setzt der Sensor kurz aus, auch das Senden kann scheitern.
@@ -360,6 +379,7 @@ pub fn run(mode: &str, layout: Option<&str>) -> Result<(), String> {
         stamp: Instant::now(),
         zoom: 0.9,
         follow: false,
+        worn: false,
         screens: if mode == "raum" { config.screens } else { 0 },
         fps: 0.0,
     }));
@@ -591,12 +611,16 @@ fn eye_rect(layout: &str, eye: i32, w: usize, h: usize) -> [f32; 4] {
     }
 }
 
+/// Richtung der Mitte von Bildschirm i (rad, links positiv)
+fn screen_yaw(i: usize, n: usize, zoom: f32) -> f32 {
+    let step = 2.0 * (half_fov().0 * zoom).atan() * 1.04;
+    (((n - 1) / 2) as f32 - i as f32) * step
+}
+
 /// Lage des Bildschirms i von n: auf einem Bogen, dem Betrachter zugewandt, einer davon genau vorn.
 fn placement(i: usize, n: usize, zoom: f32) -> Mat4 {
     let (hw, hh) = half_fov();
-    let step = 2.0 * (hw * zoom).atan() * 1.04;
-    let yaw = ((n - 1) / 2) as f32 - i as f32;
-    Mat4::from_rotation_y(yaw * step)
+    Mat4::from_rotation_y(screen_yaw(i, n, zoom))
         * Mat4::from_translation(Vec3::new(0.0, 0.0, -DISTANCE))
         * Mat4::from_scale(Vec3::new(hw * zoom * DISTANCE, hh * zoom * DISTANCE, 1.0))
 }
