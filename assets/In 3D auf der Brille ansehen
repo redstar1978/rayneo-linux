@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rechtsklick-Eintrag im Dateimanager: Film in 3D auf der Brille abspielen
+printf '%s\n' "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS" | {
+  IFS= read -r datei
+  [ -n "$datei" ] && exec @BIN@/rayneo play --notify "$datei"
+}

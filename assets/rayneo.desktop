@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=RayNeo Brille
+Comment=Menü der Videobrille: Monitore, 3D-Film, Spiel
+Exec=@BIN@/rayneo
+Icon=rayneo
+Terminal=false
+Categories=AudioVideo;
+Actions=monitore;film;spiel;
+StartupWMClass=rayneo
+
+[Desktop Action monitore]
+Name=Monitore
+Exec=@BIN@/rayneo gui monitore
+
+[Desktop Action film]
+Name=3D-Film
+Exec=@BIN@/rayneo gui film
+
+[Desktop Action spiel]
+Name=Spiel
+Exec=@BIN@/rayneo gui spiel

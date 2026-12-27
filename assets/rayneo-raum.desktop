@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bildschirme im Raum
+Comment=Virtuelle Bildschirme in der Brille an- und ausschalten
+Exec=@BIN@/rayneo raum umschalten --notify
+Icon=rayneo
+Terminal=false
+Categories=AudioVideo;

@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=3D an/aus
+Comment=RayNeo-Brille zwischen 3D und 2D umschalten
+Exec=@BIN@/rayneo toggle --notify
+Icon=rayneo
+Terminal=false
+Categories=AudioVideo;
+Actions=an;aus;fenster;
+
+[Desktop Action an]
+Name=3D einschalten
+Exec=@BIN@/rayneo 3d --notify
+
+[Desktop Action aus]
+Name=2D einschalten
+Exec=@BIN@/rayneo 2d --notify
+
+[Desktop Action fenster]
+Name=Steuerung öffnen
+Exec=@BIN@/rayneo
