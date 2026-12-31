@@ -1,145 +1,69 @@
-# RayNeo unter Linux
+# RayNeo Air 4 Pro on Linux: virtual monitors, 3D movies, games
 
-Linux-Software für die Videobrille **RayNeo Air 4 Pro**: virtuelle Monitore im Raum, 3D-Filme und
-Spiele, alles über ein Menü. Geschrieben in Rust, mit Kommandozeile und MCP-Schnittstelle für KI-Assistenten.
+**Unofficial Linux app for the RayNeo Air 4 Pro AR glasses.** Head-tracked virtual monitors (3DoF) on GNOME/Wayland, one-click SBS 3D video, a Steam launcher, a command line and an MCP server for AI assistants. Written in Rust. The interface is in German.
 
-> Inoffizielles Projekt, keine Verbindung zu RayNeo/TCL. Benutzung auf eigene Gefahr.
->
-> *Unofficial Linux app for the RayNeo Air 4 Pro glasses: head-tracked virtual monitors (GNOME/Wayland),
-> one-click 3D video, Steam launcher, experimental SteamVR driver, CLI and MCP server. The interface is in German.*
+[Deutsche Anleitung](README.de.md)
 
-| Monitore | 3D-Film | Spiel |
+> Not affiliated with RayNeo or TCL. Use at your own risk.
+
+| Monitors | 3D movie | Games |
 |---|---|---|
-| ![Menü Monitore](bilder/menue-monitore.png) | ![Menü 3D-Film](bilder/menue-film.png) | ![Menü Spiel](bilder/menue-spiel.png) |
+| ![Monitor menu](bilder/menue-monitore.png) | ![3D movie menu](bilder/menue-film.png) | ![Games menu](bilder/menue-spiel.png) |
 
-## Was es kann
+## Features
 
-### Monitore im Raum
+- **Virtual monitors:** one to five extra screens that stay fixed in space while you turn your head. Sensor drift is corrected continuously. The glasses only measure rotation, so leaning does not change the picture.
+- **3D movies:** shows side-by-side 3D video from the browser, VLC or a file in real 3D. Normal 2D films are not converted.
+- **Games:** starts your Steam games mirrored, in side-by-side 3D with head movement as the mouse, or through an experimental SteamVR driver.
+- **MCP server:** lets an AI assistant control the glasses ("open three screens").
 
-![Drei Bildschirme stehen fest im Raum](bilder/raum.svg)
+![Three screens fixed in space](bilder/raum.svg)
 
-Ein bis fünf zusätzliche Bildschirme stehen fest vor dir. Du drehst den Kopf und schaust auf den nächsten.
-Im Menü wählst du die Anzahl und den Bildschirm für Startleiste und Startmenü (Mitte, links, rechts oder Laptop).
-Unten rechts auf jedem virtuellen Bildschirm liegen die Knöpfe „Mitte“ und „Menü“.
+## What has been tested
 
-Beim Aufsetzen wird die Blickrichtung nach zwei Sekunden automatisch zur Mitte. Den Nullpunktfehler des
-Lagesensors gleicht die App laufend aus, damit die Bildschirme nicht wegwandern.
+One setup: ThinkPad with Intel graphics, Zorin OS with GNOME 46, RayNeo Air 4 Pro.
 
-Die Brille misst nur Drehungen. Vorbeugen oder zur Seite rücken ändert das Bild nicht.
-
-### 3D-Filme
-
-![Der Film wird auf beide Augen aufgeteilt](bilder/film.svg)
-
-1. Film auf dem Laptop starten, zum Beispiel ein „3D SBS“-Video im Browser oder in VLC.
-2. Im Menü **3D-Film → Laptop-Bild in 3D zeigen** anklicken.
-3. Den Film auf Vollbild stellen.
-
-Der Film muss die beiden Halbbilder schon enthalten, normale 2D-Filme werden nicht umgerechnet.
-Sieht das Bild doppelt oder verzerrt aus, wechselt **Strg+Super+F** das Format.
-Gespeicherte Filme spielt die App auch in voller Auflösung ab: über das Menü oder im Dateimanager
-mit Rechtsklick → Skripte → **In 3D auf der Brille ansehen**. Kopiergeschützte Filme können schwarz bleiben.
-
-### Spiele
-
-Das Menü listet die installierten Steam-Spiele auf. Drei Ansichten stehen zur Wahl:
-
-| Ansicht | Was passiert |
+| Feature | Status |
 |---|---|
-| Normal | Brille und Laptop zeigen dasselbe Bild. Das kostet keine zusätzliche Leistung. |
-| 3D | Für Spiele, die selbst Nebeneinander-3D ausgeben. Der Laptop zeigt das Bild mit. |
-| VR (Versuch) | Startet SteamVR mit dem mitgelieferten Treiber. |
+| Virtual monitors | works, three screens at up to 120 fps |
+| 3D movie from the laptop | works, 24 and 30 fps without dropped frames |
+| 3D games | demo with head control works; GNOME limits capture to about 36 fps at 60 Hz |
+| VR | **never run with real SteamVR**, only against a simulated counterpart |
+| Other glasses and desktops | not tested. Reports are welcome as an issue |
 
-**Kopfsteuerung:** In der Ansicht „3D“ bewegt dein Kopf die Maus. Das geht in allen Spielen, in denen man sich mit
-der Maus umsieht, solange das Spiel im Vollbild vorn liegt und die Brille aufgesetzt ist. Dreht sich der Blick zu
-schnell oder zu langsam, stellst du das im Menü mit „Kopf +“ und „Kopf −“ ein. Eine passende kostenlose Demo ist
-[3D Side by Side Prototype](https://colourlesspony.itch.io/3d-side-by-side-protoype) (Format „Nebeneinander, voll“).
+## Install
 
-## Tastenkürzel
-
-Sie gelten nur, solange etwas auf der Brille läuft.
-
-| Tasten | Wirkung |
-|---|---|
-| Strg+Super+M | Blickrichtung zur neuen Mitte machen |
-| Strg+Super+F | Bildschirme mitführen; im Film: Format wechseln |
-| Strg+Super+K | im 3D-Spiel: Kopfsteuerung an/aus |
-| Strg+Super+Q | Beenden, alles wird zurückgestellt |
-
-## Installieren
-
-Voraussetzungen: GNOME auf Wayland, [Rust](https://rustup.rs) und diese Pakete (Ubuntu, Zorin):
+You need GNOME on Wayland, [Rust](https://rustup.rs) and these packages (Ubuntu, Zorin):
 
 ```sh
 sudo apt install g++ ffmpeg x11-xserver-utils zenity gstreamer1.0-pipewire gstreamer1.0-plugins-base
-```
-
-Zugriff auf die Brille ohne root, danach die Brille neu anstecken:
-
-```sh
+git clone https://github.com/redstar1978/rayneo-linux.git && cd rayneo-linux
 sudo cp assets/70-rayneo.rules /etc/udev/rules.d/ && sudo udevadm control --reload
-```
-
-Bauen und installieren (nur ins eigene Benutzerverzeichnis):
-
-```sh
 ./install.sh
 ```
 
-Danach steht **RayNeo Brille** im Startmenü und auf dem Schreibtisch.
+Reconnect the glasses afterwards. **RayNeo Brille** then appears in the start menu.
 
-## Kommandozeile
-
-```sh
-rayneo                  # Menü
-rayneo raum 3           # drei Bildschirme im Raum
-rayneo film             # Laptop-Bild in 3D auf die Brille
-rayneo play film.mkv    # Filmdatei in 3D
-rayneo ende             # alles beenden
-rayneo help             # alle Befehle
-```
-
-## MCP
-
-Damit kann ein KI-Assistent die Brille bedienen („Starte drei Bildschirme, Leiste links“):
+## Command line
 
 ```sh
-claude mcp add --scope user rayneo -- ~/.local/bin/rayneo mcp
+rayneo                  # menu
+rayneo raum 3           # three screens in space
+rayneo film             # laptop picture in 3D on the glasses
+rayneo play film.mkv    # play a video file in 3D
+rayneo ende             # stop everything
+claude mcp add --scope user rayneo -- ~/.local/bin/rayneo mcp   # MCP server
 ```
 
-## Was getestet ist
-
-Getestet auf einem Gerät: ThinkPad mit Intel-Grafik, Zorin OS mit GNOME 46, RayNeo Air 4 Pro.
-
-| Funktion | Stand |
+| Keys (while something runs on the glasses) | Effect |
 |---|---|
-| Monitore im Raum | läuft, mit drei Bildschirmen bis 120 Bilder/s |
-| 3D-Film vom Laptop | läuft, 24 und 30 Bilder/s ohne Verlust |
-| 3D-Spiel | Demo mit Kopfsteuerung läuft; GNOME begrenzt die Aufnahme bei 60 Bildern/s auf etwa 36 |
-| VR | **noch nie mit echtem SteamVR gelaufen**, nur gegen eine nachgebaute Gegenstelle (`steamvr/probe.cpp`) |
-| Andere Brillen und Desktops | nicht getestet |
+| Ctrl+Super+M | re-center the view |
+| Ctrl+Super+F | screens follow your head; in a movie: change the format |
+| Ctrl+Super+K | in a 3D game: head control on/off |
+| Ctrl+Super+Q | quit and restore everything |
 
-## Aufbau
+The USB protocol is documented in [PROTOKOLL.md](PROTOKOLL.md) (German).
 
-| Datei | Aufgabe |
-|---|---|
-| `src/device.rs` | USB-Befehle, Einzelheiten in [PROTOKOLL.md](PROTOKOLL.md) |
-| `src/fusion.rs` | Kopflage aus dem Lagesensor |
-| `src/mutter.rs`, `src/capture.rs` | virtuelle Bildschirme anlegen und aufnehmen |
-| `src/space.rs` | Sitzungen (Raum, Film, Spiel, VR) und OpenGL-Ausgabe |
-| `src/headmouse.rs` | Kopfbewegung als Maus |
-| `src/gui.rs`, `src/button.rs` | Menü und schwebende Knöpfe |
-| `src/steam.rs`, `steamvr/` | Steam-Spiele und SteamVR-Treiber |
-| `src/mcp.rs` | MCP-Server |
+## Credits and license
 
-`cargo test --release` läuft ohne Brille und braucht ffmpeg. Bei Problemen hilft `$XDG_RUNTIME_DIR/rayneo-raum.log`.
-
-Der Befehl `0x66` startet den Bootloader der Brille und ist im Programm absichtlich nicht vorhanden.
-
-## Dank und Lizenz
-
-MIT, siehe [LICENSE](LICENSE). Achsen und Einheiten des Lagesensors stammen aus
-[FireBlaze236/rayneo-linux](https://github.com/FireBlaze236/rayneo-linux) (MIT, [Lizenztext](LICENSE-rayneo-linux)).
-Protokollwissen auch aus [rayneo-air-control](https://github.com/Gabarsolon/rayneo-air-control) und
-[RayNeo-Air-3S-Pro-OpenVR](https://github.com/wheaney/RayNeo-Air-3S-Pro-OpenVR).
-`steamvr/openvr_driver.h` ist von Valve ([BSD-Lizenz](steamvr/LICENSE-openvr)).
+MIT, see [LICENSE](LICENSE). Sensor axes and units come from [FireBlaze236/rayneo-linux](https://github.com/FireBlaze236/rayneo-linux) (MIT, [license text](LICENSE-rayneo-linux)). Protocol knowledge also from [rayneo-air-control](https://github.com/Gabarsolon/rayneo-air-control) and [RayNeo-Air-3S-Pro-OpenVR](https://github.com/wheaney/RayNeo-Air-3S-Pro-OpenVR). `steamvr/openvr_driver.h` is by Valve ([BSD license](steamvr/LICENSE-openvr)).
